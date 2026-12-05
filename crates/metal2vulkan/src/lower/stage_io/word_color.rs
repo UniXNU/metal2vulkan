@@ -22,7 +22,7 @@
 //! refuses it (`ColorAttachment`).
 
 use crate::air::intrinsics::PackFormat;
-use crate::error::{Error, Feature, Unsupported};
+use crate::error::Error;
 use crate::lower::arith::color_write::half_rounded;
 use crate::lower::arith::ops::{fsplat, splat, ty};
 use crate::lower::arith::{pack, FloatFmt, Form, Held};
@@ -58,9 +58,8 @@ pub(super) fn plan(
     if !matches!(f.float_fmt(), Some(FloatFmt::F32 | FloatFmt::Half)) {
         return Ok(None);
     }
-    if word == WordAttachment::Rgb9e5 && f.float_fmt() != Some(FloatFmt::F32) {
-        return Err(Unsupported::not_implemented(Feature::Format).into());
-    }
+    // iOS 16 QuartzCore downsample_4_frag_lph writes half4 (already held widened in f32
+    // containers by FloatFmt::Half) to MTLPixelFormatRGB9E5Float word attachments.
     cx.families
         .stage_io
         .interface
